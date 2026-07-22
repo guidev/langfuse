@@ -10,13 +10,16 @@ import {
   deleteDatasetRunForApi,
   getDatasetRunForApi,
 } from "@/src/features/datasets/server/publicDatasetService";
+import { DATASET_RUNS_DEPRECATION } from "@/src/features/public-api/server/deprecations";
 
 export default withMiddlewares({
   GET: createAuthedProjectAPIRoute({
     name: "get-dataset-run",
     querySchema: GetDatasetRunV1Query,
     responseSchema: GetDatasetRunV1Response,
+    deprecation: DATASET_RUNS_DEPRECATION,
     rateLimitResource: "datasets",
+    rejectInEventsOnlyMode: true,
     fn: async ({ query, auth }) =>
       await getDatasetRunForApi({
         projectId: auth.scope.projectId,
@@ -29,6 +32,7 @@ export default withMiddlewares({
     querySchema: DeleteDatasetRunV1Query,
     responseSchema: DeleteDatasetRunV1Response,
     rateLimitResource: "datasets",
+    rejectInEventsOnlyMode: true,
     fn: async ({ query, auth }) =>
       await deleteDatasetRunForApi({
         projectId: auth.scope.projectId,

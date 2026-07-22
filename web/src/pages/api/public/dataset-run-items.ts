@@ -24,6 +24,7 @@ export default withMiddlewares({
     bodySchema: PostDatasetRunItemsV1Body,
     responseSchema: PostDatasetRunItemsV1Response,
     rateLimitResource: "datasets",
+    rejectInEventsOnlyMode: true,
     fn: async ({ body, auth, res }) => {
       return await createDatasetRunItemForApi({ body, auth, res });
     },
@@ -34,6 +35,7 @@ export default withMiddlewares({
     responseSchema: GetDatasetRunItemsV1Response,
     deprecation: DATASET_RUN_ITEMS_DEPRECATION,
     rateLimitResource: "datasets",
+    rejectInEventsOnlyMode: true,
     fn: async ({ query, auth }) => {
       return await listDatasetRunItemsForApi({
         datasetId: query.datasetId,

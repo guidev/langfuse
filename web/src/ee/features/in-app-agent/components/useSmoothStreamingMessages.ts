@@ -621,6 +621,7 @@ function projectToolMessages(
   toolDisplayById: ToolDisplayState,
 ) {
   const knownToolCallIds = new Set(Object.keys(toolDisplayById));
+
   for (const message of messages) {
     if (message.role !== "assistant") {
       continue;
@@ -653,21 +654,18 @@ function projectToolMessages(
         toolCall.function.name === IN_APP_AGENT_REDIRECT_TOOL_NAME ||
         Boolean(toolDisplayById[toolCall.id]),
     );
-    const hasPendingTool = message.toolCalls.some((toolCall) => {
-      if (toolCall.function.name === IN_APP_AGENT_REDIRECT_TOOL_NAME) {
-        return false;
-      }
+    const hasPendingTool = toolCalls.some(
+      (toolCall) =>
+        toolCall.function.name !== IN_APP_AGENT_REDIRECT_TOOL_NAME &&
+        !toolDisplayById[toolCall.id]?.terminalVisible,
+    );
+    const projectedMessage = {
+      ...withoutLoadingState(message),
+      toolCalls,
+      ...(hasPendingTool ? { isLoading: true } : {}),
+    };
 
-      return !toolDisplayById[toolCall.id]?.terminalVisible;
-    });
-
-    return [
-      {
-        ...message,
-        toolCalls,
-        ...(hasPendingTool ? { isLoading: true } : {}),
-      },
-    ];
+    return [projectedMessage];
   });
 }
 
@@ -720,8 +718,8 @@ function areMessagesEqualExceptLoading(
   });
 }
 
-function withoutLoadingState(message: AgUiMessage) {
-  const result: AgUiMessage & { isLoading?: boolean } = { ...message };
+function withoutLoadingState<T extends AgUiMessage>(message: T) {
+  const result: T & { isLoading?: boolean } = { ...message };
   delete result.isLoading;
   return result;
 }
